@@ -3,7 +3,7 @@
 Instructions for AI coding agents working in this repo.
 
 ## Purpose
-A single-binary CLI for post-quantum resistant key generation, encryption and decryption.
+A single-binary CLI for post-quantum resistant key generation, encryption, and decryption.
 Defaults must be safe without flags.
 
 ## Project Structure
