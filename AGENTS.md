@@ -24,6 +24,8 @@ src/
 | Lint | `cargo clippy --all-targets -- -D warnings` |
 | Test | `cargo test` |
 
+These three are the quality gate. README usage and a CHANGELOG `[Unreleased]` line ship in the same PR as a feature.
+
 ## Conventions
 - Prefer plain structs and maps over clever idioms.
 - More than 2 params -> one options struct with `..Default::default()`.
