@@ -161,7 +161,16 @@ fn main() -> ExitCode {
             return ExitCode::from(u8::from(err.use_stderr()));
         }
     };
-    match run(cli) {
+    // The post-quantum math keeps large buffers on the stack. Windows gives the main
+    // thread only 1 MB (Unix gives 8 MB), so run the work on a thread with room to spare.
+    let worker = std::thread::Builder::new()
+        .stack_size(WORK_STACK_BYTES)
+        .spawn(move || run(cli))
+        .expect("cannot start the worker thread");
+    match worker
+        .join()
+        .unwrap_or_else(|_| Err(Failure::usage("internal error")))
+    {
         Ok(()) => ExitCode::SUCCESS,
         Err(failure) => {
             eprintln!("pqr: {failure}");
@@ -169,3 +178,5 @@ fn main() -> ExitCode {
         }
     }
 }
+
+const WORK_STACK_BYTES: usize = 16 * 1024 * 1024;
