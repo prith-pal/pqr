@@ -12,11 +12,9 @@
 [![Node](https://img.shields.io/badge/Node-22%2B-6abf40.svg?logo=nodedotjs)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-package-6abf40.svg?logo=typescript)](src/src_ts/README.md)
 [![Agentic](https://img.shields.io/badge/built%20with-AI%20agents-6abf40.svg)](AGENTS.md)
-<!-- Enable after the first crates.io publish:
 [![crates.io](https://img.shields.io/crates/v/pqr.svg)](https://crates.io/crates/pqr)
-[![docs.rs](https://img.shields.io/docsrs/pqr)](https://docs.rs/pqr)
+[![npm](https://img.shields.io/npm/v/@prith-pal/pqr.svg)](https://www.npmjs.com/package/@prith-pal/pqr)
 [![Downloads](https://img.shields.io/crates/d/pqr.svg)](https://crates.io/crates/pqr)
--->
 
 </div>
 
@@ -39,14 +37,14 @@ so a message you encrypt today stays private even if someone records it and wait
 **With Rust:**
 
 ```sh
-cargo install --locked --git https://github.com/prith-pal/pqr
+cargo install --locked pqr
 ```
 
 No Rust yet? This installs it first with [rustup](https://rustup.rs), the official installer, and skips that step if `cargo` is already there:
 
 ```sh
 command -v cargo >/dev/null || { curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && . "$HOME/.cargo/env"; }
-cargo install --locked --git https://github.com/prith-pal/pqr
+cargo install --locked pqr
 ```
 
 **With Bun** (1.2 or newer):
@@ -126,7 +124,7 @@ Make a key on the server, bring its public half home, and encrypt with that:
 
 ```sh
 # 1. Install pqr on the server and make its key. The public key lands on your laptop as server.pub
-ssh server 'cargo install --locked --git https://github.com/prith-pal/pqr && pqr keygen' > server.pub
+ssh server 'cargo install --locked pqr && pqr keygen' > server.pub
 
 # 2. On your laptop, encrypt for the server
 pqr -r server.pub < .env > env.pgp
