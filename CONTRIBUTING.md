@@ -1,7 +1,7 @@
 # Contributing
 
 ## Workflow
-- One ticket = one pull request = one squash commit on `main`.
+- One change = one pull request = one squash commit on `main`.
 - Squash merge only. The squash commit title is the PR title.
 
 ## Commit and PR Titles
@@ -15,8 +15,9 @@ Titles follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/e
 Examples:
 
 ```text
-feat: encrypt text and stdin to the default identity
+feat: encrypt text and stdin with your key
 fix: exit 3 on truncated messages
+feat(ts): run the package on Node as well as Bun
 ```
 
 | Type | Use for |
@@ -34,7 +35,8 @@ fix: exit 3 on truncated messages
 
 | Scope | Use for |
 |:--|:--|
-| (none) | Product work |
+| (none) | The Rust CLI |
+| `ts` | The TypeScript package in `src/src_ts/` |
 
 - Breaking changes add `!` after the type or scope: `feat(cli)!: …`.
 - Commits during review may be informal (`fix: address review`). The squash folds them.
@@ -46,6 +48,7 @@ fix: exit 3 on truncated messages
 cargo fmt --all --check
 cargo clippy --all-targets -- -D warnings
 cargo test
+cd src/src_ts && bun test && bun run test:node
 ```
 
 - Tests, README usage, and a CHANGELOG `[Unreleased]` line ship in the same PR as the feature.

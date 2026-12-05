@@ -1,0 +1,39 @@
+{
+  "name": "@prith-pal/pqr",
+  "version": "0.1.0",
+  "description": "Post-quantum encryption from your terminal, for Node and Bun. Wraps the pqr binary and downloads it when needed.",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prith-pal/pqr.git",
+    "directory": "src/src_ts"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.18",
+    "bun": ">=1.2"
+  },
+  "bin": {
+    "pqr": "dist/bin/pqr.js"
+  },
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "index.d.ts",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "scripts": {
+    "build": "bun build index.ts bin/pqr.ts --target=node --outdir=dist",
+    "test": "bun test",
+    "test:node": "bun run build && node --test test-node/smoke.js",
+    "prepublishOnly": "bun run build"
+  }
+}
