@@ -23,7 +23,7 @@ src/
     resolve.ts     finds or downloads the pqr binary (SHA-256 checked)
     bin/pqr.ts     the `pqr` command for package installs
 .github/workflows/
-  ci.yml         the Rust quality gate (workflow "Rust") on Linux, macOS, and Windows
+  ci.yml         the Rust quality gate (workflow "CI") on Linux, macOS, and Windows
   ts.yml         the Bun and Node tests (workflow "TypeScript") on Linux
   release.yml    builds release binaries on `v*` tags
 ```
