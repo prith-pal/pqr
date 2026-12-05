@@ -52,7 +52,19 @@ enum Cmd {
         /// Name for the key pair (default: main).
         #[arg(short, long, default_value = identity::DEFAULT_IDENTITY)]
         identity: String,
+        /// Security level: 3 = ML-DSA-65 + ML-KEM-768 (default), 5 = CNSA 2.0 strength
+        /// (ML-DSA-87 + ML-KEM-1024).
+        #[arg(short, long, default_value_t = identity::DEFAULT_LEVEL, value_parser = parse_level)]
+        level: u8,
     },
+}
+
+fn parse_level(text: &str) -> std::result::Result<u8, String> {
+    match text {
+        "3" => Ok(3),
+        "5" => Ok(5),
+        _ => Err("must be 3 or 5".to_string()),
+    }
 }
 
 fn read_stdin() -> Result<Vec<u8>> {
@@ -142,8 +154,8 @@ fn refuse_unknown_flag(text: Option<&str>) -> Result<()> {
 fn run(cli: Cli) -> Result<()> {
     refuse_unknown_flag(cli.main.text.as_deref())?;
     match cli.command {
-        Some(Cmd::Keygen { identity }) => {
-            let public = identity::keygen(&identity)?;
+        Some(Cmd::Keygen { identity, level }) => {
+            let public = identity::keygen(&identity, level)?;
             std::io::stdout().write_all(public.as_bytes())?;
             Ok(())
         }

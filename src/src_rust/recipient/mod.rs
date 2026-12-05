@@ -54,16 +54,22 @@ fn is_dead(sub: &SignedPublicSubKey) -> bool {
     lifetime.as_secs() != 0 && Timestamp::now().as_secs() as u64 >= ends
 }
 
-/// The usable ML-KEM-768+X25519 encryption subkey of `key`, or a refusal for classical, expired, or revoked keys.
+/// Encryption subkey algorithms pqr accepts, one per security level.
+const PQ_ALGORITHMS: [PublicKeyAlgorithm; 2] = [
+    PublicKeyAlgorithm::MlKem768X25519,
+    PublicKeyAlgorithm::MlKem1024X448,
+];
+
+/// The usable ML-KEM-768+X25519 or ML-KEM-1024+X448 encryption subkey of `key`, or a refusal for classical, expired, or revoked keys.
 pub fn pq_subkey(key: &SignedPublicKey) -> Result<&SignedPublicSubKey> {
     let mut pq = key
         .public_subkeys
         .iter()
-        .filter(|sub| sub.algorithm() == PublicKeyAlgorithm::MlKem768X25519)
+        .filter(|sub| PQ_ALGORITHMS.contains(&sub.algorithm()))
         .peekable();
     if pq.peek().is_none() {
         return Err(Failure::usage(
-            "classical keys are refused: the recipient has no ML-KEM-768+X25519 encryption subkey",
+            "classical keys are refused: the recipient has no ML-KEM-768+X25519 or ML-KEM-1024+X448 encryption subkey",
         ));
     }
     pq.find(|sub| !is_dead(sub))

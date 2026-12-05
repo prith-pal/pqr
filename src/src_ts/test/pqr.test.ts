@@ -33,6 +33,14 @@ describe("library", () => {
     expect(await decryptText(message, { dir })).toBe("Begun, the Clone War has.");
   });
 
+  test("keygen level 5 round trip", async () => {
+    const dir = tempDir();
+    const pub = await keygen({ dir, level: 5 });
+    expect(pub).toStartWith("-----BEGIN PGP PUBLIC KEY BLOCK-----");
+    const message = await encrypt("Do or do not.", { dir });
+    expect(await decryptText(message, { dir })).toBe("Do or do not.");
+  });
+
   test("binary data survives decrypt", async () => {
     const dir = tempDir();
     await keygen({ dir });

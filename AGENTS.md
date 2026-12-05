@@ -55,8 +55,8 @@ These are the quality gate. README usage and a CHANGELOG `[Unreleased]` line shi
 ## Security Rules
 - Crypto library: `pgp` (rPGP) 0.21.1 with the `pqc` feature. No hand-rolled crypto.
 - `pqc` status: the crate README (<https://docs.rs/crate/pgp/0.21.1/features>, docs/FAQ.md in the crate) says it "implements RFC 9980" and lists ML-KEM-768+X25519 and ML-DSA-65+Ed25519 as implemented. The docs make no separate audit claim for `pqc`: the published security audits in `docs/SECURITY_STATUS.md` (2019, 2024) predate it. Treat `pqc` as a standards-complete but unaudited implementation.
-- Fixed profile, no flags: OpenPGP v6 key (RFC 9580), primary ML-DSA-65+Ed25519, encryption subkey ML-KEM-768+X25519 (RFC 9980), message SEIPD v2 (AES-256 OCB).
-- Recipients without an ML-KEM subkey are refused (a classical key would expose the session key). An expired or revoked encryption subkey is refused too (exit 1).
+- Two fixed levels, chosen only by `keygen --level` (3 or 5, default 3): OpenPGP v6 key (RFC 9580). Level 3 is primary ML-DSA-65+Ed25519 with encryption subkey ML-KEM-768+X25519; level 5 (CNSA 2.0 strength) is primary ML-DSA-87+Ed448 with encryption subkey ML-KEM-1024+X448 (RFC 9980). Message is always SEIPD v2 (AES-256 OCB). The level table lives in `identity/mod.rs`; `-r` accepts either subkey type.
+- Recipients without an ML-KEM-768 or ML-KEM-1024 subkey are refused (a classical key would expose the session key). An expired or revoked encryption subkey is refused too (exit 1).
 - Key files: `<key dir>/keys/<identity>.key` (mode 0600) and `.pub` (mode 0644). Modes are Unix only (`#[cfg(unix)]`); on Windows the user profile's ACLs keep them private. The MVP secret key has no passphrase.
 - Decrypt (`-d`, with a file, a pasted message, or stdin) buffers and authenticates the whole message before printing, so a failure never leaks partial plaintext.
 - Decrypt refuses any message with a compressed data packet (exit 3, `compressed messages are not supported`), because decompression has no output limit and pqr never writes compressed messages.

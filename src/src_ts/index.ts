@@ -5,6 +5,7 @@ import { resolveBinary } from "./resolve.ts";
 export type PqrReason = "usage" | "not-for-this-key" | "tampered" | "unknown";
 
 export type KeyOptions = { identity?: string; dir?: string };
+export type KeygenOptions = KeyOptions & { level?: 3 | 5 };
 export type EncryptOptions = KeyOptions & {
   // A public key file path, or the key text itself (e.g. from an env var). Replaces `identity`.
   recipient?: string;
@@ -56,8 +57,14 @@ const text = (bytes: Uint8Array): string => new TextDecoder().decode(bytes);
 
 const identityArgs = (identity?: string): string[] => (identity ? ["-i", identity] : []);
 
-export const keygen = async (opts: KeyOptions = {}): Promise<string> =>
-  text(await run(["keygen", ...identityArgs(opts.identity)], new Uint8Array(), opts.dir));
+export const keygen = async (opts: KeygenOptions = {}): Promise<string> =>
+  text(
+    await run(
+      ["keygen", ...identityArgs(opts.identity), ...(opts.level ? ["--level", String(opts.level)] : [])],
+      new Uint8Array(),
+      opts.dir,
+    ),
+  );
 
 export const encrypt = async (
   input: string | Uint8Array,

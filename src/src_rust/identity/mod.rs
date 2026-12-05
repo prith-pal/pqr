@@ -54,24 +54,54 @@ fn paths(name: &str) -> Result<(PathBuf, PathBuf)> {
     ))
 }
 
-/// Generate the fixed profile: v6 key, ML-DSA-65+Ed25519 primary, ML-KEM-768+X25519 encryption subkey.
-fn generate(name: &str) -> Result<SignedSecretKey> {
+pub const DEFAULT_LEVEL: u8 = 3;
+
+/// One security level: the signing primary, the encryption subkey, and the signature hash.
+struct Profile {
+    level: u8,
+    primary: KeyType,
+    subkey: KeyType,
+    hash: HashAlgorithm,
+}
+
+/// Level 3 is ML-DSA-65+Ed25519 with ML-KEM-768+X25519; level 5 is CNSA 2.0 strength.
+const PROFILES: [Profile; 2] = [
+    Profile {
+        level: 3,
+        primary: KeyType::MlDsa65Ed25519,
+        subkey: KeyType::MlKem768X25519,
+        hash: HashAlgorithm::Sha3_256,
+    },
+    Profile {
+        level: 5,
+        primary: KeyType::MlDsa87Ed448,
+        subkey: KeyType::MlKem1024X448,
+        hash: HashAlgorithm::Sha3_512,
+    },
+];
+
+/// Generate a v6 key at `level` (3 or 5), with the primary and encryption subkey from `PROFILES`.
+fn generate(name: &str, level: u8) -> Result<SignedSecretKey> {
+    let profile = PROFILES
+        .iter()
+        .find(|p| p.level == level)
+        .ok_or_else(|| Failure::usage("--level must be 3 or 5"))?;
     let subkey = SubkeyParamsBuilder::default()
         .version(KeyVersion::V6)
-        .key_type(KeyType::MlKem768X25519)
+        .key_type(profile.subkey.clone())
         .can_encrypt(EncryptionCaps::All)
         .passphrase(None)
         .build()
         .map_err(|e| Failure::usage(format!("key parameters: {e}")))?;
     let params = SecretKeyParamsBuilder::default()
         .version(KeyVersion::V6)
-        .key_type(KeyType::MlDsa65Ed25519)
+        .key_type(profile.primary.clone())
         .can_certify(true)
         .can_sign(true)
         .primary_user_id(format!("pqr {name}"))
         .passphrase(None)
         .preferred_symmetric_algorithms(smallvec![SymmetricKeyAlgorithm::AES256])
-        .preferred_hash_algorithms(smallvec![HashAlgorithm::Sha3_256])
+        .preferred_hash_algorithms(smallvec![profile.hash])
         .preferred_compression_algorithms(smallvec![CompressionAlgorithm::Uncompressed])
         .subkey(subkey)
         .build()
@@ -108,14 +138,14 @@ fn write_new(path: &PathBuf, _mode: u32, data: &str) -> Result<()> {
 }
 
 /// Create the key pair `name` and return its armored public key.
-pub fn keygen(name: &str) -> Result<String> {
+pub fn keygen(name: &str, level: u8) -> Result<String> {
     let (key_path, pub_path) = paths(name)?;
     if key_path.exists() || pub_path.exists() {
         return Err(Failure::usage(format!(
             "a key named \"{name}\" already exists; keys are never overwritten"
         )));
     }
-    let secret = generate(name)?;
+    let secret = generate(name, level)?;
     let public = secret.to_public_key();
     let secret_armor = secret.to_armored_string(None.into()).map_err(armor_err)?;
     let public_armor = public.to_armored_string(None.into()).map_err(armor_err)?;

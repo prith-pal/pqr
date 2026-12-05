@@ -22,6 +22,10 @@ pqr makes a key, encrypts text with it, and decrypts it again. There are no algo
 and no keyrings to manage. Under the hood it's standard OpenPGP with the new post-quantum algorithms,
 so a message you encrypt today stays private even if someone records it and waits for a quantum computer.
 
+On Dec 2, 2026, the NSA [advised an immediate move to post-quantum cryptography](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) and named CNSA 2.0 as the priority.
+pqr's default keys use the same hybrid level as OpenSSH and Cloudflare, and `pqr keygen --level 5` makes keys at CNSA 2.0 strength (ML-KEM-1024 and ML-DSA-87).
+Every key is a hybrid, so a message stays safe as long as either the post-quantum half or the classical half holds.
+
 > [!NOTE]
 > pqr is new, and its commands may still change.
 
@@ -95,6 +99,7 @@ pqr -d "$(pqr 'Do or do not.')"         # round trip in one line
 cat f.pgp | pqr -d                      # decrypt from a pipe
 echo "Use the Force." | pqr | pqr -d    # pipes work both ways
 pqr keygen -i work                      # make a second key called "work"
+pqr keygen -i vault --level 5           # CNSA 2.0 strength key (ML-KEM-1024, ML-DSA-87)
 pqr -d -i work f.pgp                    # use it; flags go in any order
 ```
 
@@ -196,8 +201,12 @@ Measured on an Apple M4 Max with macOS 26.7.2 and Rust 1.92, using a release bui
 | `pqr keygen` | 4.6 MB | under 0.01 s |
 | Encrypt a short message | 4.1 MB | under 0.01 s |
 | Decrypt that message | 4.6 MB | under 0.01 s |
+| `pqr keygen --level 5` | 4.8 MB | under 0.01 s |
 | Encrypt a 10 MB file | 40.0 MB | 0.19 s |
 | Decrypt that 10 MB file | 30.5 MB | 0.19 s |
+
+Level 5 keys cost bytes, not time. The `.pub` file grows from 18,503 to 25,576 bytes, and a short armored message from 1,829 to 2,511 bytes (about 680 more). Encrypting a 10 MB file takes 0.20 s at level 5.
+You can encrypt to a level 5 key from a level 3 key and the other way around.
 
 Decrypt holds the whole message in memory before it prints anything, so memory grows with file size.
 This is deliberate: a tampered message never prints partial plaintext.
@@ -219,6 +228,7 @@ head -c 10000000 /dev/urandom > big.bin
 | Command | What it does |
 |:--|:--|
 | `pqr keygen` | Makes your key. It won't overwrite one that already exists. |
+| `pqr keygen --level 5` (or `-l 5`) | Makes a CNSA 2.0 strength key (ML-KEM-1024 and ML-DSA-87). Only 3 (the default) and 5 are accepted. |
 | `pqr TEXT` or `pqr -e TEXT` | Encrypts `TEXT` (or stdin) with your key. |
 | `pqr -r KEY TEXT` | Encrypts for someone else. `KEY` is a public key file, or the key text itself. |
 | `pqr -d FILE` | Decrypts a file, a pasted message, or stdin. |
@@ -238,11 +248,12 @@ When decryption fails, pqr prints nothing and exits with a code that tells you w
 
 ### Under the hood
 
-pqr uses one fixed setup and doesn't let you change it:
+pqr offers two fixed levels and no other algorithm choices:
 
 - OpenPGP v6 keys ([RFC 9580](https://www.rfc-editor.org/rfc/rfc9580))
-- ML-KEM-768 + X25519 for encryption and ML-DSA-65 + Ed25519 for signing
+- Level 3 (default): ML-KEM-768 + X25519 for encryption and ML-DSA-65 + Ed25519 for signing
   ([RFC 9980](https://www.rfc-editor.org/rfc/rfc9980))
+- Level 5 (`pqr keygen --level 5`, CNSA 2.0 strength): ML-KEM-1024 + X448 for encryption and ML-DSA-87 + Ed448 for signing
 - Messages are encrypted and authenticated together (SEIPD v2)
 
 Each algorithm is paired with a classical one, so a break in either still leaves the other.

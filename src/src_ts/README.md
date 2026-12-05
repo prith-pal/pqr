@@ -46,7 +46,7 @@ const fromEnv = await encrypt("API_TOKEN=yoda", { recipient: process.env.SERVER_
 
 | Function | Returns |
 |:--|:--|
-| `keygen({ identity?, dir? })` | The armored public key. |
+| `keygen({ identity?, level?, dir? })` | The armored public key. `level: 5` makes CNSA 2.0 strength keys (default 3). |
 | `encrypt(input, { recipient?, identity?, dir? })` | An armored message. `recipient` is a public key file path, or the key text itself (e.g. from an env var). |
 | `decrypt(message, { identity?, dir? })` | The plaintext as a `Uint8Array`. |
 | `decryptText(message, { identity?, dir? })` | The plaintext as a string. |

@@ -684,3 +684,89 @@ fn recipient_with_revoked_encryption_subkey_is_refused() {
     assert!(out.stderr.contains("encryption key is expired or revoked"));
     assert!(out.stdout.is_empty());
 }
+
+fn level5_identity(name: &str) -> TempDir {
+    let dir = TempDir::new().expect("tempdir");
+    let out = pqr(dir.path(), &["keygen", "-i", name, "--level", "5"], None);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    dir
+}
+
+#[test]
+fn level_5_key_is_ml_dsa_87_ed448_with_ml_kem_1024_x448_subkey() {
+    let dir = level5_identity("main");
+    let data = fs::read(dir.path().join("keys/main.pub")).unwrap();
+    let (key, _) = SignedPublicKey::from_reader_single(data.as_slice()).unwrap();
+    key.verify_bindings().unwrap();
+    assert_eq!(key.primary_key.version(), KeyVersion::V6);
+    assert_eq!(
+        key.primary_key.algorithm(),
+        PublicKeyAlgorithm::MlDsa87Ed448
+    );
+    assert_eq!(key.public_subkeys.len(), 1);
+    assert_eq!(
+        key.public_subkeys[0].algorithm(),
+        PublicKeyAlgorithm::MlKem1024X448
+    );
+}
+
+#[test]
+fn level_5_round_trip_with_short_flag() {
+    let dir = TempDir::new().unwrap();
+    let out = pqr(dir.path(), &["keygen", "-l", "5"], None);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    let msg = pqr(dir.path(), &["Begun, the Clone War has."], None);
+    assert_eq!(msg.code, 0, "{}", msg.stderr);
+    let plain = pqr(dir.path(), &["-d"], Some(&msg.stdout));
+    assert_eq!(plain.code, 0, "{}", plain.stderr);
+    assert_eq!(plain.text(), "Begun, the Clone War has.");
+}
+
+#[test]
+fn recipient_with_level_5_pub_round_trips() {
+    let server = level5_identity("main");
+    let laptop = TempDir::new().unwrap();
+    let server_pub = laptop.path().join("server.pub");
+    fs::copy(server.path().join("keys/main.pub"), &server_pub).unwrap();
+    let msg = pqr(
+        laptop.path(),
+        &["-r", server_pub.to_str().unwrap()],
+        Some(b"API_TOKEN=yoda-900\n"),
+    );
+    assert_eq!(msg.code, 0, "{}", msg.stderr);
+    let plain = pqr(server.path(), &["-d"], Some(&msg.stdout));
+    assert_eq!(plain.code, 0, "{}", plain.stderr);
+    assert_eq!(plain.stdout, b"API_TOKEN=yoda-900\n");
+}
+
+#[test]
+fn level_3_sender_encrypts_to_level_5_recipient() {
+    let sender = with_identity("main");
+    let recipient = level5_identity("main");
+    let recipient_pub = recipient.path().join("keys/main.pub");
+    let msg = pqr(
+        sender.path(),
+        &["-r", recipient_pub.to_str().unwrap(), "mixed levels"],
+        None,
+    );
+    assert_eq!(msg.code, 0, "{}", msg.stderr);
+    let plain = pqr(recipient.path(), &["-d"], Some(&msg.stdout));
+    assert_eq!(plain.code, 0, "{}", plain.stderr);
+    assert_eq!(plain.text(), "mixed levels");
+    // The level-3 sender's own key cannot open it.
+    assert_eq!(pqr(sender.path(), &["-d"], Some(&msg.stdout)).code, 2);
+}
+
+#[test]
+fn invalid_level_is_a_usage_error() {
+    for bad in ["4", "0", "x", ""] {
+        let dir = TempDir::new().unwrap();
+        let out = pqr(dir.path(), &["keygen", "--level", bad], None);
+        assert_eq!(out.code, 1, "level {bad:?}: {}", out.stderr);
+        assert!(out.stdout.is_empty());
+        assert!(
+            !dir.path().join("keys").exists(),
+            "no key for level {bad:?}"
+        );
+    }
+}
