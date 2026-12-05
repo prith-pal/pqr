@@ -7,14 +7,7 @@
 [![Rust](https://github.com/prith-pal/pqr/actions/workflows/ci.yml/badge.svg)](https://github.com/prith-pal/pqr/actions/workflows/ci.yml)
 [![TypeScript](https://github.com/prith-pal/pqr/actions/workflows/ts.yml/badge.svg)](https://github.com/prith-pal/pqr/actions/workflows/ts.yml)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-6abf40.svg)](#license)
-[![Rust](https://img.shields.io/badge/rust-1.85%2B-6abf40.svg?logo=rust)](https://www.rust-lang.org)
-[![Bun](https://img.shields.io/badge/Bun-1.2%2B-6abf40.svg?logo=bun)](https://bun.sh)
-[![Node](https://img.shields.io/badge/Node-22%2B-6abf40.svg?logo=nodedotjs)](https://nodejs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-package-6abf40.svg?logo=typescript)](src/src_ts/README.md)
 [![Agentic](https://img.shields.io/badge/built%20with-AI%20agents-6abf40.svg)](AGENTS.md)
-[![crates.io](https://img.shields.io/crates/v/pqr.svg)](https://crates.io/crates/pqr)
-[![npm](https://img.shields.io/npm/v/@prith-pal/pqr.svg)](https://www.npmjs.com/package/@prith-pal/pqr)
-[![Downloads](https://img.shields.io/crates/d/pqr.svg)](https://crates.io/crates/pqr)
 
 </div>
 
