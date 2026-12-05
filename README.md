@@ -6,7 +6,7 @@
 
 [![Rust](https://github.com/prith-pal/pqr/actions/workflows/ci.yml/badge.svg)](https://github.com/prith-pal/pqr/actions/workflows/ci.yml)
 [![TypeScript](https://github.com/prith-pal/pqr/actions/workflows/ts.yml/badge.svg)](https://github.com/prith-pal/pqr/actions/workflows/ts.yml)
-[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-6abf40.svg)](#license)
+[![Bun](https://img.shields.io/badge/Bun-1.2%2B-6abf40.svg?logo=bun)](https://bun.sh)
 [![Agentic](https://img.shields.io/badge/built%20with-AI%20agents-6abf40.svg)](AGENTS.md)
 
 </div>
