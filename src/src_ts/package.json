@@ -1,6 +1,6 @@
 {
   "name": "@prith-pal/pqr",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Post-quantum encryption from your terminal, for Node and Bun. Wraps the pqr binary and downloads it when needed.",
   "license": "MIT OR Apache-2.0",
   "repository": {

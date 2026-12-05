@@ -2,7 +2,7 @@ export type PqrReason = "usage" | "not-for-this-key" | "tampered" | "unknown";
 
 export type KeyOptions = { identity?: string; dir?: string };
 export type KeygenOptions = KeyOptions & {
-  /** 3 (default): ML-DSA-65 + ML-KEM-768. 5: CNSA 2.0 strength, ML-DSA-87 + ML-KEM-1024. */
+  /** 5 (default): CNSA 2.0 strength, ML-DSA-87 + ML-KEM-1024. 3: smaller keys, ML-DSA-65 + ML-KEM-768. */
   level?: 3 | 5;
 };
 export type EncryptOptions = KeyOptions & {

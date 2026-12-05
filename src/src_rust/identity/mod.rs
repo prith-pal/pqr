@@ -54,7 +54,7 @@ fn paths(name: &str) -> Result<(PathBuf, PathBuf)> {
     ))
 }
 
-pub const DEFAULT_LEVEL: u8 = 3;
+pub const DEFAULT_LEVEL: u8 = 5;
 
 /// One security level: the signing primary, the encryption subkey, and the signature hash.
 struct Profile {

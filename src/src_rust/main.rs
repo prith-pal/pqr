@@ -52,8 +52,8 @@ enum Cmd {
         /// Name for the key pair (default: main).
         #[arg(short, long, default_value = identity::DEFAULT_IDENTITY)]
         identity: String,
-        /// Security level: 3 = ML-DSA-65 + ML-KEM-768 (default), 5 = CNSA 2.0 strength
-        /// (ML-DSA-87 + ML-KEM-1024).
+        /// Security level: 5 = CNSA 2.0 strength (default), 3 = ML-DSA-65 + ML-KEM-768, the level
+        /// every RFC 9980 implementation must support.
         #[arg(short, long, default_value_t = identity::DEFAULT_LEVEL, value_parser = parse_level)]
         level: u8,
     },

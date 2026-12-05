@@ -70,6 +70,13 @@ fn with_identity(name: &str) -> TempDir {
     dir
 }
 
+fn level3_identity(name: &str) -> TempDir {
+    let dir = TempDir::new().expect("tempdir");
+    let out = pqr(dir.path(), &["keygen", "-i", name, "--level", "3"], None);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    dir
+}
+
 #[cfg(unix)]
 #[test]
 fn keygen_creates_both_files_with_modes() {
@@ -313,8 +320,8 @@ fn recipient_that_is_neither_key_nor_file_exits_1() {
 }
 
 #[test]
-fn key_is_v6_with_ml_dsa_primary_and_ml_kem_subkey() {
-    let dir = with_identity("main");
+fn level_3_key_is_v6_with_ml_dsa_65_primary_and_ml_kem_768_subkey() {
+    let dir = level3_identity("main");
     let data = fs::read(dir.path().join("keys/main.pub")).unwrap();
     let (key, _) = SignedPublicKey::from_reader_single(data.as_slice()).unwrap();
     key.verify_bindings().unwrap();
@@ -327,6 +334,21 @@ fn key_is_v6_with_ml_dsa_primary_and_ml_kem_subkey() {
     let sub = &key.public_subkeys[0];
     assert_eq!(sub.version(), KeyVersion::V6);
     assert_eq!(sub.algorithm(), PublicKeyAlgorithm::MlKem768X25519);
+}
+
+#[test]
+fn bare_keygen_makes_a_level_5_key() {
+    let dir = with_identity("main");
+    let data = fs::read(dir.path().join("keys/main.pub")).unwrap();
+    let (key, _) = SignedPublicKey::from_reader_single(data.as_slice()).unwrap();
+    assert_eq!(
+        key.primary_key.algorithm(),
+        PublicKeyAlgorithm::MlDsa87Ed448
+    );
+    assert_eq!(
+        key.public_subkeys[0].algorithm(),
+        PublicKeyAlgorithm::MlKem1024X448
+    );
 }
 
 fn dearmor(armored: &[u8]) -> Vec<u8> {
@@ -568,7 +590,7 @@ fn compressed_message_is_refused_with_exit_3_and_empty_stdout() {
     use pgp::crypto::{aead::AeadAlgorithm, sym::SymmetricKeyAlgorithm};
     use pgp::types::CompressionAlgorithm;
 
-    let dir = with_identity("main");
+    let dir = level3_identity("main");
     let public = fs::read_to_string(dir.path().join("keys/main.pub")).unwrap();
     let (key, _) = SignedPublicKey::from_string(&public).unwrap();
     let subkey = key
@@ -740,9 +762,9 @@ fn recipient_with_level_5_pub_round_trips() {
 }
 
 #[test]
-fn level_3_sender_encrypts_to_level_5_recipient() {
-    let sender = with_identity("main");
-    let recipient = level5_identity("main");
+fn level_3_sender_encrypts_to_default_recipient() {
+    let sender = level3_identity("main");
+    let recipient = with_identity("main");
     let recipient_pub = recipient.path().join("keys/main.pub");
     let msg = pqr(
         sender.path(),
@@ -753,8 +775,24 @@ fn level_3_sender_encrypts_to_level_5_recipient() {
     let plain = pqr(recipient.path(), &["-d"], Some(&msg.stdout));
     assert_eq!(plain.code, 0, "{}", plain.stderr);
     assert_eq!(plain.text(), "mixed levels");
-    // The level-3 sender's own key cannot open it.
+    // The sender's own key cannot open it.
     assert_eq!(pqr(sender.path(), &["-d"], Some(&msg.stdout)).code, 2);
+}
+
+#[test]
+fn default_sender_encrypts_to_level_3_recipient() {
+    let sender = with_identity("main");
+    let recipient = level3_identity("main");
+    let recipient_pub = recipient.path().join("keys/main.pub");
+    let msg = pqr(
+        sender.path(),
+        &["-r", recipient_pub.to_str().unwrap(), "mixed levels"],
+        None,
+    );
+    assert_eq!(msg.code, 0, "{}", msg.stderr);
+    let plain = pqr(recipient.path(), &["-d"], Some(&msg.stdout));
+    assert_eq!(plain.code, 0, "{}", plain.stderr);
+    assert_eq!(plain.text(), "mixed levels");
 }
 
 #[test]
