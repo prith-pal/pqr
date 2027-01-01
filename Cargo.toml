@@ -21,7 +21,7 @@ path = "src/src_rust/tests/cli.rs"
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }
-pgp = { version = "0.21.1", features = ["pqc"] }
+pgp = { version = "0.23.1", features = ["pqc"] }
 rand = "0.8"
 smallvec = "1"
 
